@@ -62,8 +62,270 @@
 const {
   useEffect,
   useRef,
-  useState
+  useState,
+  useContext
 } = React;
+const LangContext = React.createContext(null);
+function detectLang(){
+  try {
+    const saved = localStorage.getItem('forschen-lang');
+    if (saved === 'pt' || saved === 'en') return saved;
+  } catch (e) {}
+  const nav = (navigator.language || 'en').toLowerCase();
+  return nav.indexOf('pt') === 0 ? 'pt' : 'en';
+}
+const WA_MSG = {
+  pt: 'Olá! Gostaria de mais informações sobre os produtos FORSCHEN.',
+  en: 'Hello! I would like more information about FORSCHEN products.'
+};
+const WA_CATALOG = {
+  pt: 'Olá! Gostaria de conhecer o catálogo de produtos FORSCHEN.',
+  en: 'Hello! I would like to know the FORSCHEN product catalog.'
+};
+const I18N = {
+  pt: {
+    introEyebrow: 'Apresentamos',
+    themeToDark: 'Mudar para modo escuro', themeDarkTitle: 'Modo escuro',
+    themeToLight: 'Mudar para modo claro', themeLightTitle: 'Modo claro',
+    langAria: 'Mudar para inglês', langTitle: 'English',
+    navAbout: 'Sobre', navEng: 'Engenharia', navWar: 'Garantia', navFaq: 'FAQ', navContact: 'Contato',
+    quoteCta: 'Solicitar Orçamento',
+    heroEyebrow: 'Aftermarket · Componentes de Performance',
+    heroLead: 'Precisão que se sente', heroPre: 'ao ',
+    heroWords: ['girar a chave.', 'dar a partida.', 'ligar o motor.', 'assumir o volante.'],
+    heroSub: 'A FORSCHEN é uma marca internacional especializada no desenvolvimento e fornecimento de componentes automotivos para o mercado de reposição (Aftermarket) — focada em qualidade, precisão e confiabilidade.',
+    exploreCta: 'Explorar Componentes →',
+    scrollCue: 'Role para explorar',
+    aboutEyebrow: 'Sobre a Marca',
+    aboutLead: 'Desenvolvido para elevar o padr\u00E3o\u00A0do mercado de ',
+    aboutWords: ['reposição automotiva.', 'alta performance.', 'máxima confiabilidade.', 'excelência técnica.', 'inovação contínua.'],
+    tagWho: 'Quem Somos', whoH: 'Um propósito claro: elevar o padrão.',
+    whoP1: 'A FORSCHEN nasceu com um propósito claro: elevar o padrão do mercado de reposição automotiva através de componentes desenvolvidos com rigor técnico, processos industriais avançados e controle de qualidade em cada etapa da produção. Com atuação no mercado brasileiro, fornecemos soluções para distribuidores, oficinas especializadas e profissionais que exigem desempenho, segurança e durabilidade.',
+    whoP2: 'Nosso compromisso vai além da fabricação de peças: entregamos confiança.',
+    tagMission: 'Nossa Missão', missionH: 'Segurança, desempenho e custo-benefício.',
+    missionP1: 'Desenvolver componentes automotivos confiáveis que proporcionem segurança, desempenho e excelente custo-benefício para o mercado nacional. Toda peça FORSCHEN passa por rigorosos processos de inspeção, testes dimensionais e validações funcionais antes de chegar ao mercado.',
+    missionP2: 'Os processos de fabricação seguem padrões internacionais de qualidade e são realizados em unidades industriais especializadas, garantindo confiabilidade e desempenho consistente.',
+    tagVision: 'Nossa Visão', visionH: 'Ser referência em confiabilidade.',
+    visionP1: 'Aspiramos ser a marca de referência em componentes automotivos de reposição no Brasil, reconhecida pela consistência técnica, pela confiabilidade de cada peça e pelo cuidado com quem trabalha com a FORSCHEN todos os dias.',
+    visionP2: 'Cada decisão é guiada por um único objetivo: conquistar a confiança de distribuidores, oficinas e motoristas.',
+    tagValues: 'Nossos Valores', valuesH: 'Qualidade, precisão e transparência.',
+    valuesP1: 'Construímos cada produto sobre valores inegociáveis: qualidade em cada etapa, precisão nas especificações e transparência na origem de cada componente.',
+    valuesP2: 'Acreditamos que um mercado mais exigente nasce de fornecedores responsáveis — e é isso que nos move todos os dias.',
+    engEyebrow: 'Engenharia em Foco',
+    engH1: 'Bombas de combustível de ', engHem: 'alta performance', engHend: '.',
+    engP: 'Bomba de combustível de precisão, projetada para fluxo constante e pressão controlada — garantindo alimentação eficiente em qualquer condição de uso severo.',
+    pillarsEyebrow: 'Por que Forschen',
+    pillarsH1: 'Padrões que sustentam cada ', pillarsHem: 'componente', pillarsHend: '.',
+    pillars: [{
+      title: 'Engenharia de precisão',
+      text: 'Especificações validadas em tolerâncias milimétricas antes de qualquer componente entrar em catálogo.'
+    }, {
+      title: 'Materiais selecionados',
+      text: 'Ligas e compostos escolhidos pela resposta ao estresse térmico e mecânico, não pelo menor custo.'
+    }, {
+      title: 'Durabilidade real',
+      text: 'Testado sob condições de uso contínuo — não apenas em laboratório, mas na estrada.'
+    }, {
+      title: 'Confiança de fitment',
+      text: 'Compatibilidade verificada por veículo — sem ajustes improvisados ou soluções paliativas.'
+    }, {
+      title: 'Padrão de performance',
+      text: 'Cada linha segue critérios técnicos consistentes, do primeiro ao último lote produzido.'
+    }, {
+      title: 'Origem rastreável',
+      text: 'Procedência clara de cada fornecedor e lote, com documentação técnica disponível.'
+    }],
+    commitEyebrow: 'Compromisso',
+    commitH1: 'Qualidade, precisão e ', commitHem: 'confiabilidade', commitHend: '.',
+    catalogCta: ' Conheça nosso catálogo',
+    valueItems: [{
+      title: 'Qualidade',
+      text: 'Controle de qualidade em cada etapa da produção, com inspeções rigorosas, testes dimensionais e validações funcionais antes de cada peça chegar ao mercado.'
+    }, {
+      title: 'Precisão',
+      text: 'Desenvolvimento com rigor técnico e tolerâncias rigorosas, garantindo desempenho consistente e compatibilidade verificada por veículo.'
+    }, {
+      title: 'Confiabilidade',
+      text: 'Processos que seguem padrões internacionais de qualidade em unidades industriais especializadas, com origem rastreável em cada lote.'
+    }],
+    warrantyEyebrow: 'Garantia', warrantyH: 'Garantia que protege sua compra.',
+    warrantyP: 'Estamos preparando uma página exclusiva de garantia. Em breve você encontrará aqui todas as informações necessárias, organizadas nos tópicos abaixo.',
+    warrantyTopics: [{
+      title: 'Política de garantia',
+      text: 'Termos gerais da garantia oferecida pela FORSCHEN para cada linha de produto.'
+    }, {
+      title: 'Procedimentos',
+      text: 'Passo a passo para acionar a garantia junto ao ponto de venda ou distribuidor oficial.'
+    }, {
+      title: 'Prazo',
+      text: 'Prazos de cobertura conforme o produto e a aplicação.'
+    }, {
+      title: 'Suporte',
+      text: 'Canais de atendimento e suporte técnico para dúvidas e assistência.'
+    }, {
+      title: 'Documentação necessária',
+      text: 'Documentos exigidos para validação do atendimento de garantia.'
+    }],
+    distEyebrow: 'Distribuição',
+    distH1: 'Onde encontrar os produtos ', distHem: 'FORSCHEN', distHend: '.',
+    distP: 'A FORSCHEN conta com parceiros estratégicos em diversos mercados. No Brasil, a distribuição oficial é realizada pela Starke Parts, responsável pela comercialização, suporte comercial e atendimento da marca no território nacional, principalmente na região Sudeste.',
+    distTag: 'Distribuidor Oficial',
+    distCardP: 'Responsável pela comercialização, suporte comercial e atendimento da marca FORSCHEN no Brasil. Confiabilidade de uma distribuição oficial em todo o território nacional.',
+    distCta: 'Entrar em Contato →',
+    faqEyebrow: 'FAQ', faqH: 'Perguntas frequentes.',
+    faqP: 'Reunimos as principais dúvidas sobre a marca, os produtos e a distribuição.',
+    faqs: [{
+      q: 'Quem fabrica a FORSCHEN?',
+      a: 'Resposta em breve.'
+    }, {
+      q: 'Onde comprar?',
+      a: 'Verifique com um dos nossos distribuidores oficiais ou entre em contato pelo WhatsApp para solicitar o catálogo de produtos.'
+    }, {
+      q: 'Como funciona a garantia?',
+      a: 'Conforme informações da seção de garantia, cada produto possui cobertura específica. Em breve disponibilizaremos uma página completa com todos os detalhes.'
+    }, {
+      q: 'A peça possui compatibilidade OEM?',
+      a: 'Resposta em breve.'
+    }, {
+      q: 'Como identificar produtos originais?',
+      a: 'Resposta em breve.'
+    }, {
+      q: 'Onde encontro o catálogo?',
+      a: 'Os catálogos podem ser solicitados pedindo assistencia para um de nossos atendentes.'
+    }],
+    faqNote: 'Para mais dúvidas, entre em contato pelo formulário abaixo ou acompanhe a FORSCHEN no Instagram.',
+    contactEyebrow: 'Contato',
+    contactH1: 'Fale com a', contactH2: 'FORSCHEN.',
+    contactP: 'Fale com um dos nossos especialistas pelo WhatsApp ou acompanhe nossas novidades no Instagram.',
+    directTag: 'Atendimento direto',
+    waH: 'Entre em contato com um dos nossos.',
+    waP: 'Nossa equipe atende distribuidores e oficinas. Tire suas dúvidas sobre produtos, garantia e prazos de entrega.',
+    waCta: 'Chamar no WhatsApp',
+    responseNote: 'Resposta rápida em horário comercial.',
+    footNote2: 'Distribuição oficial no Brasil: Starke Parts'
+  },
+  en: {
+    introEyebrow: 'Introducing',
+    themeToDark: 'Switch to dark mode', themeDarkTitle: 'Dark mode',
+    themeToLight: 'Switch to light mode', themeLightTitle: 'Light mode',
+    langAria: 'Switch to Portuguese', langTitle: 'Português',
+    navAbout: 'About', navEng: 'Engineering', navWar: 'Warranty', navFaq: 'FAQ', navContact: 'Contact',
+    quoteCta: 'Request a Quote',
+    heroEyebrow: 'Aftermarket · Performance Components',
+    heroLead: 'Precision you can feel', heroPre: 'when you ',
+    heroWords: ['turn the key.', 'hit the starter.', 'start the engine.', 'take the wheel.'],
+    heroSub: 'FORSCHEN is an international brand specialized in developing and supplying automotive components for the aftermarket — focused on quality, precision and reliability.',
+    exploreCta: 'Explore Components →',
+    scrollCue: 'Scroll to explore',
+    aboutEyebrow: 'About the Brand',
+    aboutLead: 'Engineered to raise the standard\u00A0of the ',
+    aboutWords: ['automotive aftermarket.', 'high performance.', 'maximum reliability.', 'technical excellence.', 'continuous innovation.'],
+    tagWho: 'Who We Are', whoH: 'A clear purpose: raise the standard.',
+    whoP1: 'FORSCHEN was born with a clear purpose: to raise the standard of the automotive aftermarket through components developed with technical rigor, advanced industrial processes and quality control at every stage of production. Operating in the Brazilian market, we supply distributors, specialized workshops and professionals who demand performance, safety and durability.',
+    whoP2: 'Our commitment goes beyond making parts: we deliver trust.',
+    tagMission: 'Our Mission', missionH: 'Safety, performance and value.',
+    missionP1: 'To develop reliable automotive components that deliver safety, performance and excellent value for the market. Every FORSCHEN part goes through rigorous inspection processes, dimensional testing and functional validations before reaching the market.',
+    missionP2: 'Manufacturing processes follow international quality standards and are carried out in specialized industrial facilities, ensuring reliability and consistent performance.',
+    tagVision: 'Our Vision', visionH: 'To be the benchmark in reliability.',
+    visionP1: 'We aspire to be the reference brand in automotive replacement components in Brazil, recognized for technical consistency, the reliability of every part and the care for those who work with FORSCHEN every day.',
+    visionP2: 'Every decision is guided by a single goal: earning the trust of distributors, workshops and drivers.',
+    tagValues: 'Our Values', valuesH: 'Quality, precision and transparency.',
+    valuesP1: 'We build every product on non-negotiable values: quality at every step, precision in specifications and transparency in the origin of every component.',
+    valuesP2: 'We believe a more demanding market comes from responsible suppliers — and that is what drives us every day.',
+    engEyebrow: 'Engineering in Focus',
+    engH1: 'Fuel pumps built for ', engHem: 'high performance', engHend: '.',
+    engP: 'A precision fuel pump engineered for constant flow and controlled pressure — ensuring efficient fuel delivery under any severe duty condition.',
+    pillarsEyebrow: 'Why Forschen',
+    pillarsH1: 'Standards that support every ', pillarsHem: 'component', pillarsHend: '.',
+    pillars: [{
+      title: 'Precision engineering',
+      text: 'Specifications validated to millimetric tolerances before any component enters the catalog.'
+    }, {
+      title: 'Selected materials',
+      text: 'Alloys and compounds chosen for their thermal and mechanical stress response, not for the lowest cost.'
+    }, {
+      title: 'Real durability',
+      text: 'Tested under continuous-use conditions — not only in the lab, but on the road.'
+    }, {
+      title: 'Fitment confidence',
+      text: 'Compatibility verified per vehicle — no improvised adjustments or workarounds.'
+    }, {
+      title: 'Performance standard',
+      text: 'Each product line follows consistent technical criteria, from the first to the last batch produced.'
+    }, {
+      title: 'Traceable origin',
+      text: 'Clear provenance for every supplier and batch, with technical documentation available.'
+    }],
+    commitEyebrow: 'Commitment',
+    commitH1: 'Quality, precision and ', commitHem: 'reliability', commitHend: '.',
+    catalogCta: ' Explore our catalog',
+    valueItems: [{
+      title: 'Quality',
+      text: 'Quality control at every production stage, with rigorous inspections, dimensional tests and functional validations before each part reaches the market.'
+    }, {
+      title: 'Precision',
+      text: 'Development with technical rigor and tight tolerances, ensuring consistent performance and vehicle-verified compatibility.'
+    }, {
+      title: 'Reliability',
+      text: 'Processes following international quality standards in specialized industrial facilities, with traceable origin in every batch.'
+    }],
+    warrantyEyebrow: 'Warranty', warrantyH: 'A warranty that protects your purchase.',
+    warrantyP: 'We are preparing a dedicated warranty page. Soon you will find all the necessary information here, organized in the topics below.',
+    warrantyTopics: [{
+      title: 'Warranty policy',
+      text: 'General terms of the warranty offered by FORSCHEN for each product line.'
+    }, {
+      title: 'Procedures',
+      text: 'Step-by-step instructions to activate the warranty with your point of sale or official distributor.'
+    }, {
+      title: 'Coverage period',
+      text: 'Coverage periods according to the product and its application.'
+    }, {
+      title: 'Support',
+      text: 'Customer service and technical support channels for questions and assistance.'
+    }, {
+      title: 'Required documentation',
+      text: 'Documents required to validate a warranty claim.'
+    }],
+    distEyebrow: 'Distribution',
+    distH1: 'Where to find ', distHem: 'FORSCHEN', distHend: ' products.',
+    distP: 'FORSCHEN has strategic partners across several markets. In Brazil, official distribution is handled by Starke Parts, responsible for sales, commercial support and customer service for the brand nationwide, mainly in the Southeast region.',
+    distTag: 'Official Distributor',
+    distCardP: 'Responsible for sales, commercial support and service for the FORSCHEN brand in Brazil. The reliability of an official distribution network across the entire country.',
+    distCta: 'Get in Touch →',
+    faqEyebrow: 'FAQ', faqH: 'Frequently asked questions.',
+    faqP: 'We gathered the main questions about the brand, the products and distribution.',
+    faqs: [{
+      q: 'Who manufactures FORSCHEN?',
+      a: 'Answer coming soon.'
+    }, {
+      q: 'Where can I buy?',
+      a: 'Check with one of our official distributors or contact us via WhatsApp to request the product catalog.'
+    }, {
+      q: 'How does the warranty work?',
+      a: 'As noted in the warranty section, each product has specific coverage. A complete page with all details is coming soon.'
+    }, {
+      q: 'Do the parts have OEM compatibility?',
+      a: 'Answer coming soon.'
+    }, {
+      q: 'How do I identify genuine products?',
+      a: 'Answer coming soon.'
+    }, {
+      q: 'Where can I find the catalog?',
+      a: 'Catalogs can be requested through one of our attendants.'
+    }],
+    faqNote: 'For further questions, get in touch via the form below or follow FORSCHEN on Instagram.',
+    contactEyebrow: 'Contact',
+    contactH1: 'Talk to', contactH2: 'FORSCHEN.',
+    contactP: 'Talk to one of our specialists on WhatsApp or follow our news on Instagram.',
+    directTag: 'Direct support',
+    waH: 'Get in touch with one of our specialists.',
+    waP: 'Our team serves distributors and workshops. Ask us about products, warranty and delivery times.',
+    waCta: 'Chat on WhatsApp',
+    responseNote: 'Fast response during business hours.',
+    footNote2: 'Official distribution in Brazil: Starke Parts'
+  }
+};
 function useReveal(ref, delay = 0) {
   useEffect(() => {
     const el = ref.current;
@@ -105,6 +367,7 @@ function Reveal({
 function TitleCard({
   onDone
 }) {
+  const { t } = useContext(LangContext);
   useEffect(() => {
     const tl = anime.timeline({
       easing: 'cubicBezier(.16,.8,.24,1)'
@@ -140,7 +403,7 @@ function TitleCard({
     className: "titlecard"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tc-eyebrow"
-  }, "Apresentamos"), /*#__PURE__*/React.createElement("h1", {
+  }, t.introEyebrow), /*#__PURE__*/React.createElement("h1", {
     className: "tc-title"
   }, "FORSCHEN"));
 }
@@ -182,6 +445,7 @@ function IntroVideo({
   })));
 }
 function ThemeToggle() {
+  const { t } = useContext(LangContext);
   const [light, setLight] = useState(() => {
     try { return localStorage.getItem('forschen-theme') === 'light'; } catch (e) { return false; }
   });
@@ -194,8 +458,8 @@ function ThemeToggle() {
   }, [light]);
   return /*#__PURE__*/React.createElement("button", {
     className: "theme-toggle",
-    "aria-label": light ? 'Mudar para modo escuro' : 'Mudar para modo claro',
-    title: light ? 'Modo escuro' : 'Modo claro',
+    "aria-label": light ? t.themeToDark : t.themeToLight,
+    title: light ? t.themeDarkTitle : t.themeLightTitle,
     onClick: () => setLight(v => !v)
   }, light ? /*#__PURE__*/React.createElement("svg", {
     width: "18",
@@ -225,7 +489,75 @@ function ThemeToggle() {
     d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
   })));
 }
+function LangToggle() {
+  const { t, lang, setLang } = useContext(LangContext);
+  const isPt = lang === 'pt';
+  const brFlag = /*#__PURE__*/React.createElement("svg", {
+    width: "21",
+    height: "15",
+    viewBox: "0 0 21 15",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("rect", {
+    width: "21",
+    height: "15",
+    rx: "2",
+    fill: "#009B3A"
+  }), /*#__PURE__*/React.createElement("polygon", {
+    points: "10.5,2 19,7.5 10.5,13 2,7.5",
+    fill: "#FEDF00"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "10.5",
+    cy: "7.5",
+    r: "3.1",
+    fill: "#002776"
+  }));
+  const usFlag = /*#__PURE__*/React.createElement("svg", {
+    width: "21",
+    height: "15",
+    viewBox: "0 0 21 15",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("rect", {
+    width: "21",
+    height: "15",
+    rx: "2",
+    fill: "#ffffff"
+  }), /*#__PURE__*/React.createElement("g", {
+    fill: "#B22234"
+  }, /*#__PURE__*/React.createElement("rect", {
+    y: "1",
+    width: "21",
+    height: "1.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    y: "4.2",
+    width: "21",
+    height: "1.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    y: "7.4",
+    width: "21",
+    height: "1.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    y: "10.6",
+    width: "21",
+    height: "1.6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    y: "13.8",
+    width: "21",
+    height: "1.2"
+  })), /*#__PURE__*/React.createElement("rect", {
+    width: "9",
+    height: "8",
+    rx: "1",
+    fill: "#3C3B6E"
+  }));
+  return /*#__PURE__*/React.createElement("button", {
+    className: "lang-toggle",
+    "aria-label": t.langAria,
+    title: t.langTitle,
+    onClick: () => setLang(isPt ? 'en' : 'pt')
+  }, isPt ? usFlag : brFlag);
+}
 function Header() {
+  const { t } = useContext(LangContext);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -252,35 +584,35 @@ function Header() {
       window.__forschenScrollTo && window.__forschenScrollTo('sobre');
       setOpen(false);
     }
-  }, "Sobre"), /*#__PURE__*/React.createElement("a", {
+  }, t.navAbout), /*#__PURE__*/React.createElement("a", {
     href: "#engenharia",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('engenharia');
       setOpen(false);
     }
-  }, "Engenharia"), /*#__PURE__*/React.createElement("a", {
+  }, t.navEng), /*#__PURE__*/React.createElement("a", {
     href: "#garantia",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('garantia');
       setOpen(false);
     }
-  }, "Garantia"), /*#__PURE__*/React.createElement("a", {
+  }, t.navWar), /*#__PURE__*/React.createElement("a", {
     href: "#faq",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('faq');
       setOpen(false);
     }
-  }, "FAQ"), /*#__PURE__*/React.createElement("a", {
+  }, t.navFaq), /*#__PURE__*/React.createElement("a", {
     href: "#contato",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('contato');
       setOpen(false);
     }
-  }, "Contato")), /*#__PURE__*/React.createElement("div", {
+  }, t.navContact)), /*#__PURE__*/React.createElement("div", {
     className: "header-right"
   }, /*#__PURE__*/React.createElement("a", {
     href: "https://www.instagram.com/forschenbrasil/",
@@ -313,7 +645,7 @@ function Header() {
     r: "1",
     fill: "currentColor",
     stroke: "none"
-  }))), /*#__PURE__*/React.createElement(ThemeToggle, null), /*#__PURE__*/React.createElement("a", {
+  }))), /*#__PURE__*/React.createElement(ThemeToggle, null), /*#__PURE__*/React.createElement(LangToggle, null), /*#__PURE__*/React.createElement("a", {
     href: "#contato",
     className: "nav-cta",
     onClick: e => {
@@ -321,7 +653,7 @@ function Header() {
       window.__forschenScrollTo && window.__forschenScrollTo('contato');
       setOpen(false);
     }
-  }, "Solicitar Orçamento"), /*#__PURE__*/React.createElement("button", {
+  }, t.quoteCta), /*#__PURE__*/React.createElement("button", {
     className: "nav-burger",
     "aria-label": "Menu",
     "aria-expanded": open,
@@ -329,6 +661,7 @@ function Header() {
   }, /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("span", null))));
 }
 function Hero() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "hero"
   }, /*#__PURE__*/React.createElement("div", {
@@ -338,14 +671,14 @@ function Hero() {
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow",
     id: "heroEyebrow"
-  }, "Aftermarket · Componentes de Performance"), /*#__PURE__*/React.createElement("h1", {
+  }, t.heroEyebrow), /*#__PURE__*/React.createElement("h1", {
     id: "heroTitle"
-  }, "Precisão que se sente", /*#__PURE__*/React.createElement("br", null), "ao ", /*#__PURE__*/React.createElement(RotatingWord, {
-    words: ["girar a chave.", "dar a partida.", "ligar o motor.", "assumir o volante."]
+  }, t.heroLead, /*#__PURE__*/React.createElement("br", null), t.heroPre, /*#__PURE__*/React.createElement(RotatingWord, {
+    words: t.heroWords
   })), /*#__PURE__*/React.createElement("p", {
     className: "hero-sub",
     id: "heroSub"
-  }, "A FORSCHEN é uma marca internacional especializada no desenvolvimento e fornecimento de componentes automotivos para o mercado de reposição (Aftermarket) — focada em qualidade, precisão e confiabilidade."), /*#__PURE__*/React.createElement("div", {
+  }, t.heroSub), /*#__PURE__*/React.createElement("div", {
     className: "hero-ctas",
     id: "heroCtas"
   }, /*#__PURE__*/React.createElement("a", {
@@ -355,17 +688,17 @@ function Hero() {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('engenharia');
     }
-  }, "Explorar Componentes →"), /*#__PURE__*/React.createElement("a", {
+  }, t.exploreCta), /*#__PURE__*/React.createElement("a", {
     href: "#contato",
     className: "btn-ghost"
     , onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('contato');
     }
-  }, "Solicitar Orçamento"))), /*#__PURE__*/React.createElement("div", {
+  }, t.quoteCta))), /*#__PURE__*/React.createElement("div", {
     className: "scroll-cue",
     id: "scrollCue"
-  }, /*#__PURE__*/React.createElement("span", null, "Role para explorar"), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, t.scrollCue), /*#__PURE__*/React.createElement("span", {
     className: "line"
   })));
 }
@@ -392,7 +725,7 @@ function RotatingWord({
       el.style.minWidth = w + 'px';
     }
     return () => clearInterval(t);
-  }, [words.length, interval]);
+  }, [words, interval]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -414,6 +747,7 @@ function RotatingWord({
   }, words[i]);
 }
 function About() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "about scroll-block",
     id: "sobre"
@@ -423,54 +757,63 @@ function About() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Sobre a Marca"), /*#__PURE__*/React.createElement("h2", null, "Desenvolvido para elevar o padr\u00E3o\u00A0do mercado de ", /*#__PURE__*/React.createElement(RotatingWord, {
-    words: ["reposição automotiva.", "alta performance.", "máxima confiabilidade.", "excelência técnica.", "inovação contínua."]
+  }, t.aboutEyebrow), /*#__PURE__*/React.createElement("h2", null, t.aboutLead, /*#__PURE__*/React.createElement(RotatingWord, {
+    words: t.aboutWords
   }))), /*#__PURE__*/React.createElement("div", {
     className: "about-grid"
   }, /*#__PURE__*/React.createElement(Reveal, null, /*#__PURE__*/React.createElement("div", {
     className: "about-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tag"
-  }, "Quem Somos"), /*#__PURE__*/React.createElement("h3", null, "Um propósito claro: elevar o padrão."), /*#__PURE__*/React.createElement("p", null, "A FORSCHEN nasceu com um propósito claro: elevar o padrão do mercado de reposição automotiva através de componentes desenvolvidos com rigor técnico, processos industriais avançados e controle de qualidade em cada etapa da produção. Com atuação no mercado brasileiro, fornecemos soluções para distribuidores, oficinas especializadas e profissionais que exigem desempenho, segurança e durabilidade."), /*#__PURE__*/React.createElement("p", null, "Nosso compromisso vai além da fabricação de peças: entregamos confiança."))), /*#__PURE__*/React.createElement(Reveal, {
+  }, t.tagWho), /*#__PURE__*/React.createElement("h3", null, t.whoH), /*#__PURE__*/React.createElement("p", null, t.whoP1), /*#__PURE__*/React.createElement("p", null, t.whoP2))), /*#__PURE__*/React.createElement(Reveal, {
     delay: 120
   }, /*#__PURE__*/React.createElement("div", {
     className: "about-card dark"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tag"
-  }, "Nossa Missão"), /*#__PURE__*/React.createElement("h3", null, "Segurança, desempenho e custo-benefício."), /*#__PURE__*/React.createElement("p", null, "Desenvolver componentes automotivos confiáveis que proporcionem segurança, desempenho e excelente custo-benefício para o mercado nacional. Toda peça FORSCHEN passa por rigorosos processos de inspeção, testes dimensionais e validações funcionais antes de chegar ao mercado."), /*#__PURE__*/React.createElement("p", null, "Os processos de fabricação seguem padrões internacionais de qualidade e são realizados em unidades industriais especializadas, garantindo confiabilidade e desempenho consistente."))), /*#__PURE__*/React.createElement(Reveal, {
+  }, t.tagMission), /*#__PURE__*/React.createElement("h3", null, t.missionH), /*#__PURE__*/React.createElement("p", null, t.missionP1), /*#__PURE__*/React.createElement("p", null, t.missionP2))), /*#__PURE__*/React.createElement(Reveal, {
     delay: 240
   }, /*#__PURE__*/React.createElement("div", {
     className: "about-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tag"
-  }, "Nossa Visão"), /*#__PURE__*/React.createElement("h3", null, "Ser referência em confiabilidade."), /*#__PURE__*/React.createElement("p", null, "Aspiramos ser a marca de referência em componentes automotivos de reposição no Brasil, reconhecida pela consistência técnica, pela confiabilidade de cada peça e pelo cuidado com quem trabalha com a FORSCHEN todos os dias."), /*#__PURE__*/React.createElement("p", null, "Cada decisão é guiada por um único objetivo: conquistar a confiança de distribuidores, oficinas e motoristas."))), /*#__PURE__*/React.createElement(Reveal, {
+  }, t.tagVision), /*#__PURE__*/React.createElement("h3", null, t.visionH), /*#__PURE__*/React.createElement("p", null, t.visionP1), /*#__PURE__*/React.createElement("p", null, t.visionP2))), /*#__PURE__*/React.createElement(Reveal, {
     delay: 360
   }, /*#__PURE__*/React.createElement("div", {
     className: "about-card dark"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tag"
-  }, "Nossos Valores"), /*#__PURE__*/React.createElement("h3", null, "Qualidade, precisão e transparência."), /*#__PURE__*/React.createElement("p", null, "Construímos cada produto sobre valores inegociáveis: qualidade em cada etapa, precisão nas especificações e transparência na origem de cada componente."), /*#__PURE__*/React.createElement("p", null, "Acreditamos que um mercado mais exigente nasce de fornecedores responsáveis — e é isso que nos move todos os dias."))))));
+  }, t.tagValues), /*#__PURE__*/React.createElement("h3", null, t.valuesH), /*#__PURE__*/React.createElement("p", null, t.valuesP1), /*#__PURE__*/React.createElement("p", null, t.valuesP2))))));
 }
+const PRODUCT_IMAGES = [
+  'imagens/bomba-bmw.png',
+  'imagens/bomba-mini.png',
+  'imagens/peca-2.png',
+  'imagens/peca-3.png',
+  'imagens/peca-4.png',
+  'imagens/peca-5.png',
+  'imagens/peca-6.png',
+  'imagens/peca-7.png'
+];
 function ProductStage() {
+  const items = PRODUCT_IMAGES.concat(PRODUCT_IMAGES);
   return /*#__PURE__*/React.createElement("div", {
-    className: "product-stage product-stage-video"
-  }, /*#__PURE__*/React.createElement("video", {
-    autoPlay: true,
-    loop: true,
-    muted: true,
-    playsInline: true,
-    style: {
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-      borderRadius: 4
-    }
-  }, /*#__PURE__*/React.createElement("source", {
-    src: "pumpcommer.mp4",
-    type: "video/mp4"
-  })));
+    className: "product-stage product-stage-marquee",
+    "aria-hidden": "false"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "marquee-track"
+  }, items.map((src, i) => /*#__PURE__*/React.createElement("div", {
+    className: "marquee-item",
+    key: i
+  }, /*#__PURE__*/React.createElement("img", {
+    src: src,
+    alt: i < PRODUCT_IMAGES.length ? 'FORSCHEN component ' + (i + 1) : '',
+    loading: "lazy",
+    draggable: "false"
+  })))));
 }
 function ProductStory() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "product scroll-block",
     id: "engenharia"
@@ -493,9 +836,9 @@ function ProductStory() {
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Engenharia em Foco"), /*#__PURE__*/React.createElement("h2", {
+  }, t.engEyebrow), /*#__PURE__*/React.createElement("h2", {
     className: "no-wrap"
-  }, "Bombas de combustível de ", /*#__PURE__*/React.createElement("em", null, "alta performance"), "."), /*#__PURE__*/React.createElement("p", null, "Bomba de combustível de precisão, projetada para fluxo constante e pressão controlada — garantindo alimentação eficiente em qualquer condição de uso severo."))), /*#__PURE__*/React.createElement(Reveal, {
+  }, t.engH1, /*#__PURE__*/React.createElement("em", null, t.engHem), t.engHend), /*#__PURE__*/React.createElement("p", null, t.engP))), /*#__PURE__*/React.createElement(Reveal, {
     delay: 100
   }, /*#__PURE__*/React.createElement(ProductStage, null))));
 }
@@ -616,6 +959,7 @@ const PILLARS = [{
   text: 'Procedência clara de cada fornecedor e lote, com documentação técnica disponível.'
 }];
 function Pillars() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "pillars scroll-block",
     id: "diferenciais"
@@ -625,7 +969,7 @@ function Pillars() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Por que Forschen"), /*#__PURE__*/React.createElement("h2", null, "Padrões que sustentam cada ", /*#__PURE__*/React.createElement("em", null, "componente"), ".")), /*#__PURE__*/React.createElement("div", {
+  }, t.pillarsEyebrow), /*#__PURE__*/React.createElement("h2", null, t.pillarsH1, /*#__PURE__*/React.createElement("em", null, t.pillarsHem), t.pillarsHend)), /*#__PURE__*/React.createElement("div", {
     className: "pillar-grid"
   }, /*#__PURE__*/React.createElement("svg", {
     width: "0",
@@ -652,7 +996,7 @@ function Pillars() {
     key: i
   }, /*#__PURE__*/React.createElement("div", {
     className: "pillar"
-  }, p.icon, /*#__PURE__*/React.createElement("h3", null, p.title), /*#__PURE__*/React.createElement("p", null, p.text)))))));
+  }, p.icon, /*#__PURE__*/React.createElement("h3", null, t.pillars[i].title), /*#__PURE__*/React.createElement("p", null, t.pillars[i].text)))))));
 }
 const VALUES = [{
   title: 'Qualidade',
@@ -665,6 +1009,7 @@ const VALUES = [{
   text: 'Processos que seguem padrões internacionais de qualidade em unidades industriais especializadas, com origem rastreável em cada lote.'
 }];
 function Values() {
+  const { t, lang } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "values scroll-block"
   }, /*#__PURE__*/React.createElement("div", {
@@ -673,9 +1018,9 @@ function Values() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Compromisso"), /*#__PURE__*/React.createElement("h2", null, "Qualidade, precisão e ", /*#__PURE__*/React.createElement("em", null, "confiabilidade"), "."), /*#__PURE__*/React.createElement("a", {
+  }, t.commitEyebrow), /*#__PURE__*/React.createElement("h2", null, t.commitH1, /*#__PURE__*/React.createElement("em", null, t.commitHem), t.commitHend), /*#__PURE__*/React.createElement("a", {
     className: "btn-primary catalog-cta",
-    href: "https://wa.me/5511952063102?text=" + encodeURIComponent("Olá! Gostaria de conhecer o catálogo de produtos FORSCHEN."),
+    href: "https://wa.me/5511952063102?text=" + encodeURIComponent(WA_CATALOG[lang]),
     target: "_blank",
     rel: "noopener noreferrer"
   }, /*#__PURE__*/React.createElement("svg", {
@@ -685,7 +1030,7 @@ function Values() {
     fill: "currentColor"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-  })), " Conheça nosso catálogo"))), /*#__PURE__*/React.createElement("div", {
+  })), t.catalogCta))), /*#__PURE__*/React.createElement("div", {
     className: "wrap",
     style: {
       padding: 0,
@@ -700,7 +1045,7 @@ function Values() {
     className: "value-item"
   }, /*#__PURE__*/React.createElement("div", {
     className: "value-num"
-  }, "0", i + 1), /*#__PURE__*/React.createElement("h3", null, v.title), /*#__PURE__*/React.createElement("p", null, v.text)))))));
+  }, "0", i + 1), /*#__PURE__*/React.createElement("h3", null, t.valueItems[i].title), /*#__PURE__*/React.createElement("p", null, t.valueItems[i].text)))))));
 }
 const WARRANTY_TOPICS = [{
   title: 'Política de garantia',
@@ -719,6 +1064,7 @@ const WARRANTY_TOPICS = [{
   text: 'Documentos exigidos para validação do atendimento de garantia.'
 }];
 function Warranty() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "warranty scroll-block",
     id: "garantia"
@@ -728,20 +1074,21 @@ function Warranty() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Garantia"), /*#__PURE__*/React.createElement("h2", null, "Garantia que protege sua compra."), /*#__PURE__*/React.createElement("p", null, "Estamos preparando uma página exclusiva de garantia. Em breve você encontrará aqui todas as informações necessárias, organizadas nos tópicos abaixo.")), /*#__PURE__*/React.createElement(Reveal, {
+  }, t.warrantyEyebrow), /*#__PURE__*/React.createElement("h2", null, t.warrantyH), /*#__PURE__*/React.createElement("p", null, t.warrantyP)), /*#__PURE__*/React.createElement(Reveal, {
     delay: 120
   }, /*#__PURE__*/React.createElement("div", {
     className: "warranty-list"
-  }, WARRANTY_TOPICS.map((t, i) => /*#__PURE__*/React.createElement("div", {
+  }, WARRANTY_TOPICS.map((t2, i) => /*#__PURE__*/React.createElement("div", {
     className: "w-topic",
     key: i
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-num"
   }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
     className: "w-body"
-  }, /*#__PURE__*/React.createElement("h3", null, t.title), /*#__PURE__*/React.createElement("p", null, t.text))))))));
+  }, /*#__PURE__*/React.createElement("h3", null, t.warrantyTopics[i].title), /*#__PURE__*/React.createElement("p", null, t.warrantyTopics[i].text))))))));
 }
 function Distribution() {
+  const { t, lang } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("section", {
     className: "distribution scroll-block",
     id: "distribuicao"
@@ -751,22 +1098,22 @@ function Distribution() {
     className: "section-head center wide"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Distribuição"), /*#__PURE__*/React.createElement("h2", null, "Onde encontrar os produtos ", /*#__PURE__*/React.createElement("em", null, "FORSCHEN"), "."), /*#__PURE__*/React.createElement("p", null, "A FORSCHEN conta com parceiros estratégicos em diversos mercados. No Brasil, a distribuição oficial é realizada pela Starke Parts, responsável pela comercialização, suporte comercial e atendimento da marca no território nacional, principalmente na região Sudeste.")), /*#__PURE__*/React.createElement("div", {
+  }, t.distEyebrow), /*#__PURE__*/React.createElement("h2", null, t.distH1, /*#__PURE__*/React.createElement("em", null, t.distHem), t.distHend), /*#__PURE__*/React.createElement("p", null, t.distP)), /*#__PURE__*/React.createElement("div", {
     className: "dist-grid"
   }, /*#__PURE__*/React.createElement(Reveal, null, /*#__PURE__*/React.createElement("div", {
     className: "dist-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tag"
-  }, "Distribuidor Oficial"), /*#__PURE__*/React.createElement("img", {
+  }, t.distTag), /*#__PURE__*/React.createElement("img", {
     className: "dist-logo-img",
     src: "logostarke.png",
     alt: "Starke Parts"
-  }), /*#__PURE__*/React.createElement("p", null, "Responsável pela comercialização, suporte comercial e atendimento da marca FORSCHEN no Brasil. Confiabilidade de uma distribuição oficial em todo o território nacional."), /*#__PURE__*/React.createElement("a", {
-    href: "https://wa.me/5511952063102?text=" + encodeURIComponent("Olá! Gostaria de conhecer o catálogo de produtos FORSCHEN."),
+  }), /*#__PURE__*/React.createElement("p", null, t.distCardP), /*#__PURE__*/React.createElement("a", {
+    href: "https://wa.me/5511952063102?text=" + encodeURIComponent(WA_CATALOG[lang]),
     target: "_blank",
     rel: "noopener noreferrer",
     className: "btn-primary"
-  }, "Entrar em Contato →"))))));
+  }, t.distCta))))));
 }
 const FAQS = [{
   q: 'Quem fabrica a FORSCHEN?',
@@ -788,6 +1135,7 @@ const FAQS = [{
   a: 'Os catálogos podem ser solicitados pedindo assistencia para um de nossos atendentes.'
 }];
 function Faq() {
+  const { t } = useContext(LangContext);
   const [open, setOpen] = useState(0);
   return /*#__PURE__*/React.createElement("section", {
     className: "faq scroll-block",
@@ -798,7 +1146,7 @@ function Faq() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "FAQ"), /*#__PURE__*/React.createElement("h2", null, "Perguntas frequentes."), /*#__PURE__*/React.createElement("p", null, "Reunimos as principais dúvidas sobre a marca, os produtos e a distribuição.")), /*#__PURE__*/React.createElement("div", {
+  }, t.faqEyebrow), /*#__PURE__*/React.createElement("h2", null, t.faqH), /*#__PURE__*/React.createElement("p", null, t.faqP)), /*#__PURE__*/React.createElement("div", {
     className: "faq-list"
   }, FAQS.map((it, i) => /*#__PURE__*/React.createElement(Reveal, {
     delay: i % 3 * 70,
@@ -809,18 +1157,19 @@ function Faq() {
     className: "faq-q",
     onClick: () => setOpen(open === i ? -1 : i),
     "aria-expanded": open === i
-  }, /*#__PURE__*/React.createElement("span", null, it.q), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, t.faqs[i].q), /*#__PURE__*/React.createElement("span", {
     className: "faq-toggle"
   })), /*#__PURE__*/React.createElement("div", {
     className: "faq-a"
-  }, /*#__PURE__*/React.createElement("p", null, it.a)))))), /*#__PURE__*/React.createElement(Reveal, {
+  }, /*#__PURE__*/React.createElement("p", null, t.faqs[i].a)))))), /*#__PURE__*/React.createElement(Reveal, {
     delay: 200
   }, /*#__PURE__*/React.createElement("p", {
     className: "faq-note"
-  }, "Para mais dúvidas, entre em contato pelo formulário abaixo ou acompanhe a FORSCHEN no Instagram."))));
+  }, t.faqNote))));
 }
 function Contact() {
-  const wpp = 'https://wa.me/5511952063102?text=' + encodeURIComponent('Olá! Gostaria de mais informações sobre os produtos FORSCHEN.');
+  const { t, lang } = useContext(LangContext);
+  const wpp = 'https://wa.me/5511952063102?text=' + encodeURIComponent(WA_MSG[lang]);
   return /*#__PURE__*/React.createElement("section", {
     className: "contact scroll-block",
     id: "contato"
@@ -830,7 +1179,7 @@ function Contact() {
     className: "section-head"
   }, /*#__PURE__*/React.createElement("div", {
     className: "eyebrow"
-  }, "Contato"), /*#__PURE__*/React.createElement("h2", null, "Fale com a", /*#__PURE__*/React.createElement("br", null), "FORSCHEN."), /*#__PURE__*/React.createElement("p", null, "Fale com um dos nossos especialistas pelo WhatsApp ou acompanhe nossas novidades no Instagram."), /*#__PURE__*/React.createElement("a", {
+  }, t.contactEyebrow), /*#__PURE__*/React.createElement("h2", null, t.contactH1, /*#__PURE__*/React.createElement("br", null), t.contactH2), /*#__PURE__*/React.createElement("p", null, t.contactP), /*#__PURE__*/React.createElement("a", {
     className: "contact-ig",
     href: "https://www.instagram.com/forschenbrasil/",
     target: "_blank",
@@ -866,7 +1215,7 @@ function Contact() {
     className: "contact-wa"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wa-tag"
-  }, "Atendimento direto"), /*#__PURE__*/React.createElement("h3", null, "Entre em contato com um dos nossos."), /*#__PURE__*/React.createElement("p", null, "Nossa equipe atende distribuidores e oficinas. Tire suas dúvidas sobre produtos, garantia e prazos de entrega."), /*#__PURE__*/React.createElement("a", {
+  }, t.directTag), /*#__PURE__*/React.createElement("h3", null, t.waH), /*#__PURE__*/React.createElement("p", null, t.waP), /*#__PURE__*/React.createElement("a", {
     className: "btn-primary wa-cta",
     href: wpp,
     target: "_blank",
@@ -878,11 +1227,12 @@ function Contact() {
     fill: "currentColor"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-  })), "Chamar no WhatsApp"), /*#__PURE__*/React.createElement("p", {
+  })), t.waCta), /*#__PURE__*/React.createElement("p", {
     className: "form-note"
-  }, "Resposta rápida em horário comercial.")))));
+  }, t.responseNote)))));
 }
 function Footer() {
+  const { t } = useContext(LangContext);
   return /*#__PURE__*/React.createElement("footer", {
     className: "scroll-block"
   }, /*#__PURE__*/React.createElement("div", {
@@ -901,31 +1251,31 @@ function Footer() {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('sobre');
     }
-  }, "Sobre"), /*#__PURE__*/React.createElement("a", {
+  }, t.navAbout), /*#__PURE__*/React.createElement("a", {
     href: "#engenharia",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('engenharia');
     }
-  }, "Engenharia"), /*#__PURE__*/React.createElement("a", {
+  }, t.navEng), /*#__PURE__*/React.createElement("a", {
     href: "#garantia",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('garantia');
     }
-  }, "Garantia"), /*#__PURE__*/React.createElement("a", {
+  }, t.navWar), /*#__PURE__*/React.createElement("a", {
     href: "#faq",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('faq');
     }
-  }, "FAQ"), /*#__PURE__*/React.createElement("a", {
+  }, t.navFaq), /*#__PURE__*/React.createElement("a", {
     href: "#contato",
     onClick: e => {
       e.preventDefault();
       window.__forschenScrollTo && window.__forschenScrollTo('contato');
     }
-  }, "Contato")), /*#__PURE__*/React.createElement("div", {className: "footer-social"
+  }, t.navContact)), /*#__PURE__*/React.createElement("div", {className: "footer-social"
   }, /*#__PURE__*/React.createElement("a", {
     href: "https://www.instagram.com/forschenbrasil/",
     target: "_blank",
@@ -974,7 +1324,7 @@ function Footer() {
     className: "footer-note"
   }, "© 2026 FORSCHEN — PRECISION ENGINEERED COMPONENTS"), /*#__PURE__*/React.createElement("div", {
     className: "footer-note"
-  }, "Distribuição oficial no Brasil: Starke Parts")));
+  }, t.footNote2)));
 }
 function Particles() {
   useEffect(() => {
@@ -1026,7 +1376,8 @@ function ProgressBar() {
   }));
 }
 function WhatsAppFloat() {
-  const url = 'https://wa.me/5511952063102?text=' + encodeURIComponent('Olá! Gostaria de mais informações sobre os produtos FORSCHEN.');
+  const { lang } = useContext(LangContext);
+  const url = 'https://wa.me/5511952063102?text=' + encodeURIComponent(WA_MSG[lang]);
   return /*#__PURE__*/React.createElement("a", {
     className: "whatsapp-float",
     href: url,
@@ -1117,7 +1468,21 @@ function App() {
     className: "page-flow"
   }, /*#__PURE__*/React.createElement(Hero, null), /*#__PURE__*/React.createElement(About, null), /*#__PURE__*/React.createElement(ProductStory, null), /*#__PURE__*/React.createElement(Pillars, null), /*#__PURE__*/React.createElement(Values, null), /*#__PURE__*/React.createElement(Warranty, null), /*#__PURE__*/React.createElement(Distribution, null), /*#__PURE__*/React.createElement(Faq, null), /*#__PURE__*/React.createElement(Contact, null), /*#__PURE__*/React.createElement(Footer, null)));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
+function Root() {
+  const [lang, setLang] = useState(detectLang);
+  useEffect(() => {
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+    try { localStorage.setItem('forschen-lang', lang); } catch (e) {}
+  }, [lang]);
+  return /*#__PURE__*/React.createElement(LangContext.Provider, {
+    value: {
+      t: I18N[lang],
+      lang: lang,
+      setLang: setLang
+    }
+  }, /*#__PURE__*/React.createElement(App, null));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(Root, null));
 </script>
 </body>
 </html>
