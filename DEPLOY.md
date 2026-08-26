@@ -124,3 +124,7 @@ Aguarde 1–2 minutos. Acompanhe o status em
 | Vai pôr alteração no ar pelo git (faz 2 deploys) | `git add . && git commit -m "..." && git push origin main` |
 | Dar um domínio próprio (ex.: www.meudominio.com.br) | Vercel → projeto → **Settings → Domains** → adicionar seu domínio |
 | Ver preview de um branch (sem publicar)        | Crie uma branch nova, commit e push nela; o Vercel gera uma URL de preview |
+
+
+
+auuuawaawwaaa
